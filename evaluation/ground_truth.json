@@ -1,0 +1,83 @@
+{
+  "video": "assets/demo/highway_demo.mp4",
+  "fps": 25.0,
+  "frames": 538,
+  "duration_sec": 21.52,
+  "line": {
+    "id": "main_cordon",
+    "p1": [
+      24,
+      455
+    ],
+    "p2": [
+      1256,
+      455
+    ],
+    "positive_label": "toward",
+    "negative_label": "away"
+  },
+  "anchor": "bottom_center",
+  "annotation_method": "Manual review of the original video with a drawn line at y=455. Frames were inspected at 0.5 s intervals, with 0.2 s refinement around each crossing. Event times are approximate (+/-0.1 s). A vehicle is counted when its bottom-centre road-contact point crosses the line.",
+  "events": [
+    {
+      "time": 0.3,
+      "class_name": "truck",
+      "direction": "toward",
+      "note": "initial white box truck"
+    },
+    {
+      "time": 0.25,
+      "class_name": "car",
+      "direction": "away",
+      "note": "dark SUV on right carriageway"
+    },
+    {
+      "time": 0.55,
+      "class_name": "car",
+      "direction": "toward",
+      "note": "black sedan"
+    },
+    {
+      "time": 0.95,
+      "class_name": "car",
+      "direction": "toward",
+      "note": "white sedan behind black sedan"
+    },
+    {
+      "time": 2.7,
+      "class_name": "car",
+      "direction": "away",
+      "note": "silver hatchback"
+    },
+    {
+      "time": 8.5,
+      "class_name": "car",
+      "direction": "toward",
+      "note": "dark sedan, first solo approach"
+    },
+    {
+      "time": 14.15,
+      "class_name": "car",
+      "direction": "toward",
+      "note": "silver sedan in front of truck"
+    },
+    {
+      "time": 16.45,
+      "class_name": "car",
+      "direction": "away",
+      "note": "white sedan on right carriageway"
+    },
+    {
+      "time": 16.85,
+      "class_name": "truck",
+      "direction": "toward",
+      "note": "white box truck"
+    },
+    {
+      "time": 19.45,
+      "class_name": "car",
+      "direction": "toward",
+      "note": "dark sedan following truck"
+    }
+  ]
+}

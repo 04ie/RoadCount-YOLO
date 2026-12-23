@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "project": "RoadCount-YOLO",
+  "total": 10,
+  "by_direction": {
+    "toward": 7,
+    "away": 3
+  },
+  "by_class": {
+    "car": 8,
+    "truck": 2,
+    "bus": 0,
+    "motorcycle": 0
+  },
+  "by_line": {
+    "main_cordon": 10
+  },
+  "avg_speed_kmh": 18.6,
+  "events": [
+    {
+      "track_id": 2,
+      "class_name": "truck",
+      "line_id": "main_cordon",
+      "direction": "toward",
+      "timestamp": 0.32,
+      "frame_index": 8,
+      "x": 352.3,
+      "y": 455.0,
+      "confidence": 0.7964,
+      "speed_kmh": 11.5
+    },
+    {
+      "track_id": 1,
+      "class_name": "car",
+      "line_id": "main_cordon",
+      "direction": "away",
+      "timestamp": 0.4,
+      "frame_index": 10,
+      "x": 966.4,
+      "y": 455.0,
+      "confidence": 0.8604,
+      "speed_kmh": 28.5
+    },
+    {
+      "track_id": 3,
+      "class_name": "car",
+      "line_id": "main_cordon",
+      "direction": "toward",
+      "timestamp": 0.56,
+      "frame_index": 14,
+      "x": 503.8,
+      "y": 455.0,
+      "confidence": 0.7263,
+      "speed_kmh": 15.4
+    },
+    {
+      "track_id": 5,
+      "class_name": "car",
+      "line_id": "main_cordon",
+      "direction": "toward",
+      "timestamp": 0.92,
+      "frame_index": 23,
+      "x": 512.2,
+      "y": 455.0,
+      "confidence": 0.4102,
+      "speed_kmh": 16.1
+    },
+    {
+      "track_id": 16,
+      "class_name": "car",
+      "line_id": "main_cordon",
+      "direction": "away",
+      "timestamp": 2.88,
+      "frame_index": 72,
+      "x": 955.9,
+      "y": 455.0,
+      "confidence": 0.765,
+      "speed_kmh": 26.3
+    },
+    {
+      "track_id": 13,
+      "class_name": "car",
+      "line_id": "main_cordon",
+      "direction": "toward",
+      "timestamp": 8.6,
+      "frame_index": 215,
+      "x": 397.1,
+      "y": 455.0,
+      "confidence": 0.8035,
+      "speed_kmh": 15.8
+    },
+    {
+      "track_id": 21,
+      "class_name": "car",
+      "line_id": "main_cordon",
+      "direction": "toward",
+      "timestamp": 14.08,
+      "frame_index": 352,
+      "x": 365.9,
+      "y": 455.0,
+      "confidence": 0.7595,
+      "speed_kmh": 16.1
+    },
+    {
+      "track_id": 69,
+      "class_name": "car",
+      "line_id": "main_cordon",
+      "direction": "away",
+      "timestamp": 16.56,
+      "frame_index": 414,
+      "x": 982.8,
+      "y": 455.0,
+      "confidence": 0.8358,
+      "speed_kmh": 32.7
+    },
+    {
+      "track_id": 24,
+      "class_name": "truck",
+      "line_id": "main_cordon",
+      "direction": "toward",
+      "timestamp": 16.88,
+      "frame_index": 422,
+      "x": 362.7,
+      "y": 455.0,
+      "confidence": 0.8336,
+      "speed_kmh": 11.4
+    },
+    {
+      "track_id": 68,
+      "class_name": "car",
+      "line_id": "main_cordon",
+      "direction": "toward",
+      "timestamp": 19.48,
+      "frame_index": 487,
+      "x": 399.7,
+      "y": 455.0,
+      "confidence": 0.6776,
+      "speed_kmh": 11.8
+    }
+  ],
+  "generated_at": "2026-12-23T04:56:20+00:00",
+  "source_name": "highway_demo.mp4",
+  "source_width": 1280,
+  "source_height": 720,
+  "source_fps": 25.0,
+  "model_name": "yolo11n.pt",
+  "model_family": "Ultralytics YOLO",
+  "device": "cpu",
+  "imgsz": 960,
+  "conf": 0.25,
+  "iou": 0.5,
+  "tracker": "bytetrack.yaml",
+  "duration_sec": 21.52,
+  "processed_frames": 538,
+  "total_source_frames": 538,
+  "processing_sec": 117.06,
+  "processing_fps": 4.6,
+  "line_description": "main_cordon: (24,455)→(1256,455), toward/away",
+  "lines": [
+    {
+      "id": "main_cordon",
+      "label": "Highway cordon",
+      "p1": [
+        24.0,
+        455.0
+      ],
+      "p2": [
+        1256.0,
+        455.0
+      ],
+      "positive_label": "toward",
+      "negative_label": "away"
+    }
+  ]
+}

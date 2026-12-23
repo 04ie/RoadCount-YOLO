@@ -1,0 +1,51 @@
+# RoadCount-YOLO demo configuration
+project: RoadCount-YOLO
+experiment: highway_demo
+
+# Coordinates in lines are defined in this reference frame and scaled
+# automatically to the actual video resolution.
+reference_size: [1280, 720]
+
+# Ultralytics YOLO settings
+model: models/yolo11n.pt
+tracker: bytetrack.yaml
+imgsz: 960
+conf: 0.25
+iou: 0.50
+classes: [2, 3, 5, 7]       # COCO: car, motorcycle, bus, truck
+device: auto
+
+# Counting settings
+anchor: bottom_center        # bottom_center is robust against box-height changes
+min_step_pixels: 1.2         # suppress sub-pixel jitter around the counting line
+stale_seconds: 3.0           # drop tracks not seen for this long
+trail_length: 18
+draw_trails: true
+
+lines:
+  - id: main_cordon
+    label: Highway cordon
+    p1: [24, 455]
+    p2: [1256, 455]
+    positive_label: toward   # image y increases: vehicles approaching camera
+    negative_label: away     # image y decreases: vehicles leaving camera
+
+# Optional perspective-aware speed estimator.
+# Calibration is approximate and intended for demo/reference only.
+speed:
+  enabled: true
+  y_far: 250
+  y_near: 650
+  m_per_px_far: 0.070
+  m_per_px_near: 0.018
+  min_kmh: 3
+  max_kmh: 160
+  smoothing_frames: 8
+
+# Drawing / visualization
+output:
+  codec: libx264
+  crf: 23
+  preset: medium
+  header_height: 76
+  poster_at_sec: 14.2

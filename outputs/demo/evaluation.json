@@ -1,0 +1,132 @@
+{
+  "protocol": {
+    "match_rule": "one-to-one greedy matching with identical class and direction, |dt| <= tolerance",
+    "tolerance_sec": 0.8
+  },
+  "summary": {
+    "ground_truth_total": 10,
+    "predicted_total": 10,
+    "true_positive": 10,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "count_accuracy": 1.0,
+    "count_mae": 0,
+    "matched_time_mae_sec": 0.073,
+    "matched_time_max_error_sec": 0.18
+  },
+  "ground_truth_by_direction": {
+    "toward": 7,
+    "away": 3
+  },
+  "predicted_by_direction": {
+    "toward": 7,
+    "away": 3
+  },
+  "ground_truth_by_class": {
+    "truck": 2,
+    "car": 8
+  },
+  "predicted_by_class": {
+    "car": 8,
+    "truck": 2,
+    "bus": 0,
+    "motorcycle": 0
+  },
+  "matches": [
+    {
+      "ground_truth_index": 3,
+      "prediction_index": 3,
+      "time_error_sec": 0.01,
+      "abs_time_error_sec": 0.01,
+      "track_id": 3,
+      "class_name": "car",
+      "direction": "toward"
+    },
+    {
+      "ground_truth_index": 1,
+      "prediction_index": 1,
+      "time_error_sec": 0.02,
+      "abs_time_error_sec": 0.02,
+      "track_id": 2,
+      "class_name": "truck",
+      "direction": "toward"
+    },
+    {
+      "ground_truth_index": 9,
+      "prediction_index": 9,
+      "time_error_sec": 0.03,
+      "abs_time_error_sec": 0.03,
+      "track_id": 24,
+      "class_name": "truck",
+      "direction": "toward"
+    },
+    {
+      "ground_truth_index": 4,
+      "prediction_index": 4,
+      "time_error_sec": -0.03,
+      "abs_time_error_sec": 0.03,
+      "track_id": 5,
+      "class_name": "car",
+      "direction": "toward"
+    },
+    {
+      "ground_truth_index": 10,
+      "prediction_index": 10,
+      "time_error_sec": 0.03,
+      "abs_time_error_sec": 0.03,
+      "track_id": 68,
+      "class_name": "car",
+      "direction": "toward"
+    },
+    {
+      "ground_truth_index": 7,
+      "prediction_index": 7,
+      "time_error_sec": -0.07,
+      "abs_time_error_sec": 0.07,
+      "track_id": 21,
+      "class_name": "car",
+      "direction": "toward"
+    },
+    {
+      "ground_truth_index": 6,
+      "prediction_index": 6,
+      "time_error_sec": 0.1,
+      "abs_time_error_sec": 0.1,
+      "track_id": 13,
+      "class_name": "car",
+      "direction": "toward"
+    },
+    {
+      "ground_truth_index": 8,
+      "prediction_index": 8,
+      "time_error_sec": 0.11,
+      "abs_time_error_sec": 0.11,
+      "track_id": 69,
+      "class_name": "car",
+      "direction": "away"
+    },
+    {
+      "ground_truth_index": 2,
+      "prediction_index": 2,
+      "time_error_sec": 0.15,
+      "abs_time_error_sec": 0.15,
+      "track_id": 1,
+      "class_name": "car",
+      "direction": "away"
+    },
+    {
+      "ground_truth_index": 5,
+      "prediction_index": 5,
+      "time_error_sec": 0.18,
+      "abs_time_error_sec": 0.18,
+      "track_id": 16,
+      "class_name": "car",
+      "direction": "away"
+    }
+  ],
+  "unmatched_predictions": [],
+  "unmatched_ground_truth": []
+}

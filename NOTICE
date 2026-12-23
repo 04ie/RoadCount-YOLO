@@ -1,0 +1,18 @@
+RoadCount-YOLO
+Copyright (c) 2026
+
+This project builds on and depends on the Ultralytics YOLO project:
+  https://github.com/ultralytics/ultralytics
+  License: GNU Affero General Public License v3.0 (AGPL-3.0)
+
+The project incorporates the public Python API of Ultralytics YOLO (model
+loading, detection, and ByteTrack tracking). In accordance with AGPL-3.0,
+this repository as a whole is distributed under AGPL-3.0. See LICENSE.
+
+Third-party assets:
+- Demo video: "Cars On The Road" by Jozef Papp, Pexels video ID 4261469.
+  Source: https://www.pexels.com/video/cars-on-the-road-4261469/
+  License: Pexels License. Details in assets/demo/SOURCE.txt.
+- Pretrained weights: yolo11n.pt, obtained from Ultralytics release assets.
+- Tracking algorithm reference: Zhang, Y. et al. ByteTrack: Multi-Object
+  Tracking by Associating Every Detection Box. ECCV 2022.

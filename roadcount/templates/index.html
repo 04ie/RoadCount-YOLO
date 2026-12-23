@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoadCount YOLO · 道路车辆检测与越线计数</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="RoadCount YOLO 首页">
+        <span class="brand-mark">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 26h24M8 20h20M11 14h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="9" r="4" fill="currentColor"/></svg>
+        </span>
+        <span>RoadCount <b>YOLO</b></span>
+      </a>
+      <div class="nav-links">
+        <a href="#demo">运行演示</a>
+        <a href="#insights">数据分析</a>
+        <a href="#extension">功能扩展</a>
+        <a href="#analyze">在线体验</a>
+      </div>
+      {% if repo_url %}
+      <a class="btn btn-ghost btn-sm" href="{{ repo_url }}" target="_blank" rel="noreferrer">GitHub ↗</a>
+      {% else %}
+      <a class="btn btn-ghost btn-sm" href="#extension">课程项目</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> COMPUTER VISION · ULTRALYTICS YOLO</div>
+        <h1>让每一辆车，<br><span class="grad">都被准确计数。</span></h1>
+        <p class="lead">RoadCount-YOLO 在 Ultralytics YOLO 的目标检测与多目标跟踪能力之上，扩展出可配置计数线、双向流量统计、轨迹可视化、类别报表与 Web 交互界面，让一段普通道路视频变成可核验的交通数据。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#analyze">上传视频开始分析 <span>→</span></a>
+          <a class="btn btn-ghost" href="#demo">查看演示结果</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>YOLO11n</strong><span>轻量检测模型</span></div>
+          <div><strong>ByteTrack</strong><span>稳定多目标跟踪</span></div>
+          <div><strong>CPU Ready</strong><span>无需 GPU 可运行</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="实时计数概览">
+        <div class="signal-card">
+          <div class="signal-top">
+            <span class="signal-label">LIVE CORDON</span>
+            <span class="signal-time">CAM 02 · 1280×720</span>
+          </div>
+          <div class="signal-total">
+            <span id="heroTotal">{{ "%02d"|format(summary.total|int) }}</span>
+            <small>vehicles counted</small>
+          </div>
+          <div class="road-graphic" aria-hidden="true">
+            <div class="lane lane-left"></div>
+            <div class="lane lane-right"></div>
+            <div class="road-median"></div>
+            <div class="sweep-line" id="sweepLine"></div>
+            <div class="ghost-car car-a"></div>
+            <div class="ghost-car car-b"></div>
+            <div class="ghost-car car-c"></div>
+          </div>
+          <div class="signal-split">
+            <div class="split toward"><span>驶近 TOWARD</span><strong id="heroToward">{{ "%02d"|format(summary.by_direction.get('toward', 0)) }}</strong></div>
+            <div class="split away"><span>驶离 AWAY</span><strong id="heroAway">{{ "%02d"|format(summary.by_direction.get('away', 0)) }}</strong></div>
+          </div>
+        </div>
+        <div class="floating-tag tag-one">line y = 455</div>
+        <div class="floating-tag tag-two">dedupe by track ID</div>
+      </div>
+    </section>
+
+    <section class="wrap metrics" aria-label="关键指标">
+      <article class="metric">
+        <span class="metric-label">总车流量</span>
+        <strong id="metricTotal">{{ summary.total|int }}</strong>
+        <small>辆次 / vehicles</small>
+      </article>
+      <article class="metric accent-teal">
+        <span class="metric-label">驶近车辆</span>
+        <strong id="metricToward">{{ summary.by_direction.get('toward', 0) }}</strong>
+        <small>靠近镜头方向</small>
+      </article>
+      <article class="metric accent-orange">
+        <span class="metric-label">驶离车辆</span>
+        <strong id="metricAway">{{ summary.by_direction.get('away', 0) }}</strong>
+        <small>远离镜头方向</small>
+      </article>
+      <article class="metric">
+        <span class="metric-label">估计平均速度</span>
+        <strong id="metricSpeed">{{ "%.0f"|format(summary.avg_speed_kmh) if summary.avg_speed_kmh is not none else "—" }}<em>km/h</em></strong>
+        <small>透视标定近似值</small>
+      </article>
+      <article class="metric">
+        <span class="metric-label">处理速度</span>
+        <strong id="metricFps">{{ "%.1f"|format(summary.processing_fps if summary.processing_fps else 0) }}<em>FPS</em></strong>
+        <small>{{ summary.device or "CPU" }} · {{ summary.processed_frames or 0 }} frames</small>
+      </article>
+    </section>
+
+    <section class="section wrap" id="demo">
+      <div class="section-head">
+        <div>
+          <span class="kicker">01 / RUN DEMO</span>
+          <h2>真实道路视频的完整运行结果</h2>
+        </div>
+        <p>一辆车只计一次：轨迹与计数线相交时生成事件，后续帧继续跟踪但不重复累计。</p>
+      </div>
+
+      <div class="demo-grid">
+        <div class="video-shell">
+          <div class="video-frame">
+            {% if has_demo %}
+            <video id="resultVideo" controls playsinline preload="metadata" poster="{{ url_for('media', job='demo', filename='poster.jpg') }}">
+              <source id="videoSource" src="{{ url_for('media', job='demo', filename='counted.mp4') }}" type="video/mp4">
+            </video>
+            {% else %}
+            <div class="empty-video">尚未生成演示视频，请先运行演示脚本。</div>
+            {% endif %}
+          </div>
+          <div class="video-caption">
+            <span class="status-dot"></span>
+            <span id="videoTitle">S01 · 高速公路双向车流 · 1280×720 @ 25 FPS</span>
+            <span class="video-badge">H.264</span>
+          </div>
+        </div>
+
+        <aside class="run-panel">
+          <div class="panel-head">
+            <span>运行配置</span>
+            <span class="mini-pill">configs/highway_demo.yaml</span>
+          </div>
+          <dl class="run-list">
+            <div><dt>检测模型</dt><dd id="runModel">{{ summary.model_name or "yolo11n.pt" }}</dd></div>
+            <div><dt>跟踪器</dt><dd id="runTracker">{{ summary.tracker or "bytetrack.yaml" }}</dd></div>
+            <div><dt>输入时长</dt><dd id="runDuration">{{ "%.1f"|format(summary.duration_sec or 0) }} s</dd></div>
+            <div><dt>处理帧数</dt><dd id="runFrames">{{ summary.processed_frames or 0 }}</dd></div>
+            <div><dt>推理分辨率</dt><dd id="runImgsz">{{ summary.imgsz or 960 }} px</dd></div>
+            <div><dt>置信度阈值</dt><dd id="runConf">{{ "%.2f"|format(summary.get('conf', 0.25) if summary.get('conf') is not none else 0.25) }}</dd></div>
+            <div><dt>运行设备</dt><dd id="runDevice">{{ summary.device or "CPU" }}</dd></div>
+            <div><dt>处理耗时</dt><dd id="runTime">{{ "%.1f"|format(summary.processing_sec or 0) }} s</dd></div>
+          </dl>
+          <div class="download-row">
+            <a class="btn btn-small btn-primary" id="downloadVideo" href="{{ url_for('media', job='demo', filename='counted.mp4') }}" download>下载演示视频</a>
+            <a class="btn btn-small btn-ghost" id="downloadCsv" href="{{ url_for('media', job='demo', filename='events.csv') }}" download>事件 CSV</a>
+            <a class="btn btn-small btn-ghost" id="downloadJson" href="{{ url_for('media', job='demo', filename='result.json') }}" download>结果 JSON</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section wrap" id="insights">
+      <div class="section-head">
+        <div>
+          <span class="kicker">02 / INSIGHTS</span>
+          <h2>从视频像素到结构化数据</h2>
+        </div>
+        <p>方向、车型、时间戳、轨迹 ID 与置信度全部落盘，可直接用于统计分析与复核。</p>
+      </div>
+
+      <div class="insight-grid">
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <span>流量结构</span>
+            <span class="mini-pill">summary_chart.png</span>
+          </div>
+          <img id="summaryChart" class="chart-img" src="{{ url_for('media', job='demo', filename='summary_chart.png') }}" alt="方向与车型统计图">
+        </div>
+
+        <div class="panel table-panel">
+          <div class="panel-head">
+            <span>越线事件流</span>
+            <span class="mini-pill" id="eventCount">{{ summary.total|int }} events</span>
+          </div>
+          <div class="table-scroll">
+            <table class="event-table">
+              <thead>
+                <tr><th>#</th><th>时间</th><th>轨迹</th><th>车型</th><th>方向</th><th>速度</th></tr>
+              </thead>
+              <tbody id="eventRows">
+                {% for e in summary.events[:12] %}
+                <tr>
+                  <td>{{ "%02d"|format(loop.index) }}</td>
+                  <td>{{ "%.2f"|format(e.timestamp) }} s</td>
+                  <td>#{{ e.track_id }}</td>
+                  <td><span class="chip class-{{ e.class_name }}">{{ {'car':'小汽车','truck':'卡车','bus':'公交车','motorcycle':'摩托车'}.get(e.class_name, e.class_name) }}</span></td>
+                  <td><span class="dir dir-{{ e.direction }}">{{ {'toward':'驶近','away':'驶离'}.get(e.direction, e.direction) }}</span></td>
+                  <td>{% if e.speed_kmh is not none %}{{ "%.0f"|format(e.speed_kmh) }} km/h{% else %}—{% endif %}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="empty-cell">运行演示后，此处显示逐车越线事件。</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="extension">
+      <div class="section-head">
+        <div>
+          <span class="kicker">03 / BEYOND THE BASELINE</span>
+          <h2>不是跑一遍示例，而是做成一个系统</h2>
+        </div>
+        <p>Ultralytics YOLO 提供检测与跟踪底座；本项目补齐了从“检测框”到“可交付业务结果”的最后一公里。</p>
+      </div>
+
+      <div class="compare-grid">
+        <article class="compare-card base">
+          <span class="compare-tag">开源项目底座</span>
+          <h3>Ultralytics YOLO</h3>
+          <ul>
+            <li>COCO 预训练车辆检测（car / motorcycle / bus / truck）</li>
+            <li>ByteTrack 多目标跟踪与持久轨迹 ID</li>
+            <li>图片、视频、摄像头推理与结果导出</li>
+            <li>统一的 Python API 与 CLI</li>
+          </ul>
+        </article>
+        <div class="arrow-bridge" aria-hidden="true">→</div>
+        <article class="compare-card ours">
+          <span class="compare-tag">本项目扩展</span>
+          <h3>RoadCount-YOLO</h3>
+          <ul>
+            <li>任意线段几何相交计数 + 轨迹级去重</li>
+            <li>双向流量、四类车型、速度估计与多线配置</li>
+            <li>计数视频、CSV、JSON、Markdown 报告与统计图</li>
+            <li>Flask Web 界面、上传分析、单元测试与实验报告</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-icon">01</div>
+          <h4>几何越线判定</h4>
+          <p>用轨迹线段与计数线求交，支持任意角度与多条线；同一轨迹对同一条线最多触发一次。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">02</div>
+          <h4>双向与分车型统计</h4>
+          <p>根据有向线两侧符号变化判断驶近/驶离，并按 car、truck、bus、motorcycle 分类汇总。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">03</div>
+          <h4>可视化与报表</h4>
+          <p>叠加层包含轨迹尾迹、检测框、轨迹 ID、实时计数面板；自动输出视频、事件表和统计图。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">04</div>
+          <h4>可复现工程化</h4>
+          <p>固定随机源、锁定依赖、13 项单元测试、一键下载脚本，CPU 环境也能跑通完整流程。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="analyze">
+      <div class="analyze-card">
+        <div class="analyze-copy">
+          <span class="kicker">04 / TRY IT</span>
+          <h2>上传一段道路视频，<br>让系统自己数。</h2>
+          <p>支持 MP4 / MOV / AVI / MKV / WebM，建议 5–20 秒、固定机位、车辆清晰。为适配 CPU 演示，视频限制在 40 秒、120 MB 以内。</p>
+          <div class="tips">
+            <span>固定相机</span><span>车辆完整入镜</span><span>计数线横穿车道</span>
+          </div>
+        </div>
+
+        <form class="upload-form" id="uploadForm">
+          <label class="dropzone" id="dropzone" for="videoInput">
+            <input type="file" id="videoInput" name="video" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm" hidden>
+            <span class="upload-icon">↑</span>
+            <strong id="fileName">点击选择或拖拽视频到这里</strong>
+            <small>MP4 优先 · 最大 120 MB · 时长 ≤ 40 s</small>
+          </label>
+
+          <div class="controls">
+            <label>
+              <span>计数线位置 <b id="lineYValue">455</b> px</span>
+              <input type="range" id="lineY" name="line_y" min="260" max="580" value="455" step="5">
+            </label>
+            <label>
+              <span>置信度阈值 <b id="confValue">0.25</b></span>
+              <input type="range" id="conf" name="conf" min="0.15" max="0.60" value="0.25" step="0.05">
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit" id="analyzeBtn">开始分析 <span>→</span></button>
+          <div class="upload-status" id="uploadStatus" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section wrap how">
+      <div class="section-head">
+        <div>
+          <span class="kicker">05 / REPRODUCE</span>
+          <h2>三步复现</h2>
+        </div>
+        <p>权重与演示视频已随项目提供；换机器时也可用脚本重新获取。</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span>1</span><div><h4>创建环境</h4><code>python -m venv .venv &amp;&amp; source .venv/bin/activate<br>pip install -r requirements.txt</code></div></div>
+        <div class="step"><span>2</span><div><h4>运行视频计数</h4><code>python -m roadcount count --source assets/demo/highway_demo.mp4</code></div></div>
+        <div class="step"><span>3</span><div><h4>打开交互界面</h4><code>python app.py &nbsp;# http://127.0.0.1:7860</code></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>RoadCount YOLO</strong>
+        <span>计算机视觉课程设计 · 基于 Ultralytics YOLO 的车辆检测与越线计数系统</span>
+      </div>
+      <div class="footer-right">
+        {% if repo_url %}<a href="{{ repo_url }}" target="_blank" rel="noreferrer">GitHub 仓库 ↗</a>{% endif %}
+        <span>AGPL-3.0 · 仅用于教学与研究</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="alert"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

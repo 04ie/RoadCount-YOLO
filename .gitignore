@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+outputs/_smoke/
+outputs/_review/
+outputs/uploads/
+outputs/web_*/
+outputs/web.log
+outputs/web.pid
+outputs/demo/run.log
+outputs/demo/naive_baseline.log
+docs/.report_pages.json
+*.part
+.encoding.mp4

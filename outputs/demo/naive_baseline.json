@@ -1,0 +1,23 @@
+{
+  "description": "Naive per-frame ROI presence counting baseline (no track-level one-shot deduplication)",
+  "roi_band_px": 12,
+  "line_y": 455.0,
+  "video": "assets/demo/highway_demo.mp4",
+  "processed_frames": 538,
+  "elapsed_sec": 126.6,
+  "naive_count": 72,
+  "unique_tracks_hitting_roi": 10,
+  "hits_per_track": {
+    "24": 10,
+    "2": 8,
+    "68": 8,
+    "5": 7,
+    "13": 7,
+    "16": 7,
+    "21": 7,
+    "1": 6,
+    "3": 6,
+    "69": 6
+  },
+  "average_hits_per_unique_track": 7.2
+}

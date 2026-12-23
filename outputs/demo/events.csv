@@ -1,0 +1,11 @@
+﻿event_index,time_sec,frame,track_id,line_id,class_name,direction,confidence,x,y,speed_kmh
+1,0.320,8,2,main_cordon,truck,toward,0.7964,352.3,455.0,11.5
+2,0.400,10,1,main_cordon,car,away,0.8604,966.4,455.0,28.5
+3,0.560,14,3,main_cordon,car,toward,0.7263,503.8,455.0,15.4
+4,0.920,23,5,main_cordon,car,toward,0.4102,512.2,455.0,16.1
+5,2.880,72,16,main_cordon,car,away,0.7650,955.9,455.0,26.3
+6,8.600,215,13,main_cordon,car,toward,0.8035,397.1,455.0,15.8
+7,14.080,352,21,main_cordon,car,toward,0.7595,365.9,455.0,16.1
+8,16.560,414,69,main_cordon,car,away,0.8358,982.8,455.0,32.7
+9,16.880,422,24,main_cordon,truck,toward,0.8336,362.7,455.0,11.4
+10,19.480,487,68,main_cordon,car,toward,0.6776,399.7,455.0,11.8
